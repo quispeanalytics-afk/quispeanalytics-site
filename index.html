@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quispe Analytics</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Quispe Analytics: quantitative financial analysis of New Mexico commercial real estate and construction budgets, by Jacob Quispe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap">
+<style>
+/* Layout: a single drawing sheet. Narrow reading column, a title block in the hero, plain sections separated by rules. */
+:root {
+  --navy: #1B2A41;
+  --steel: #5B6770;
+  --orange: #B5651F;
+  --paper: #F7F6F2;
+  --surface: #FFFFFF;
+  --ink: #1B2A41;
+  --muted: #55606A;
+  --rule: #D9DCDF;
+  --grid: rgba(27,42,65,0.05);
+  --on-navy: #F7F6F2;
+  --f-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111A27; --surface: #172233; --ink: #E8EAEC; --muted: #A3ADB6;
+    --rule: #2A3749; --grid: rgba(232,234,236,0.04); --orange: #E0914D; --navy: #0B121C;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111A27; --surface: #172233; --ink: #E8EAEC; --muted: #A3ADB6;
+  --rule: #2A3749; --grid: rgba(232,234,236,0.04); --orange: #E0914D; --navy: #0B121C;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.65 var(--f-body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--orange); outline-offset: 2px;
+}
+.wrap {
+  max-width: 68rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--f-display); font-weight: 700; line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+h3 { font-size: 1.25rem; font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+.label {
+  font: 500 0.75rem/1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange);
+}
+
+/* Header */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+header.site {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--paper); border-bottom: 1px solid var(--rule);
+}
+header.site .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 0.85rem; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+.brand svg { flex: none; }
+.brand span { font: 600 0.9rem/1 var(--f-body); letter-spacing: 0.14em; text-transform: uppercase; }
+nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.25rem; flex-wrap: wrap; }
+nav a { text-decoration: none; font-size: 0.92rem; color: var(--muted); }
+nav a:hover { color: var(--ink); }
+
+/* Hero */
+.hero {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border-bottom: 1px solid var(--rule);
+}
+.hero .wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3rem; align-items: end; padding-block: 4.5rem 3.5rem; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); margin-top: 0.9rem; }
+.hero .lede { font-size: 1.15rem; color: var(--muted); margin-top: 1.25rem; }
+.cta-row { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; }
+.btn {
+  display: inline-block; padding: 0.75rem 1.2rem; border-radius: 3px; font: 600 0.95rem/1 var(--f-body);
+  text-decoration: none; border: 1px solid var(--ink); cursor: pointer;
+}
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.primary:hover { background: var(--orange); border-color: var(--orange); color: #fff; }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:hover { border-color: var(--orange); color: var(--orange); }
+
+/* Title block, like the corner of a construction drawing */
+.titleblock { border: 1.5px solid var(--ink); background: var(--surface); font-family: var(--f-mono); font-size: 0.8rem; }
+.titleblock div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); border-top: 1px solid var(--rule); }
+.titleblock div:first-child { border-top: 0; }
+.titleblock dt, .titleblock dd { margin: 0; padding: 0.55rem 0.75rem; }
+.titleblock dt { color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.7rem; border-right: 1px solid var(--rule); }
+.titleblock .head { background: var(--ink); color: var(--paper); padding: 0.6rem 0.75rem; display: flex; justify-content: space-between; gap: 1rem; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.72rem; }
+
+/* Sections */
+section.block { border-bottom: 1px solid var(--rule); }
+section.block > .wrap { padding-block: 4rem; display: grid; gap: 2rem; }
+.section-head { display: grid; gap: 0.6rem; }
+.section-head p { color: var(--muted); }
+
+.services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.service { background: var(--surface); border: 1px solid var(--rule); padding: 1.5rem; display: grid; gap: 0.75rem; align-content: start; }
+.service.lead { border-color: var(--ink); border-width: 1.5px; }
+.service ul { margin: 0; padding-left: 1.1rem; color: var(--muted); display: grid; gap: 0.3rem; }
+.tag { font: 500 0.7rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.service.lead .tag { color: var(--orange); }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 1.5px solid var(--ink); }
+.steps li { padding: 1.25rem 1.25rem 0 0; display: grid; gap: 0.5rem; align-content: start; }
+.steps li + li { padding-left: 1.25rem; border-left: 1px solid var(--rule); }
+.steps .n { font: 500 0.8rem/1 var(--f-mono); color: var(--orange); }
+.steps p { color: var(--muted); font-size: 0.95rem; }
+
+.about { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+.about-text { display: grid; gap: 1rem; }
+.facts { margin: 0; border-top: 1.5px solid var(--ink); }
+.facts div { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1rem; padding: 0.7rem 0; border-bottom: 1px solid var(--rule); font-size: 0.93rem; }
+.facts dt { font: 500 0.72rem/1.6 var(--f-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+.facts dd { margin: 0; }
+
+.credo { background: var(--navy); color: var(--on-navy); }
+.credo .wrap { padding-block: 3.5rem; display: grid; gap: 1rem; }
+.credo .label { color: #E0914D; }
+.credo blockquote { margin: 0; font: 600 clamp(1.4rem, 3vw, 2rem)/1.3 var(--f-display); max-width: 30ch; text-wrap: balance; }
+.credo p { color: rgba(247,246,242,0.75); }
+
+.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 3rem; align-items: start; }
+.contact-info { display: grid; gap: 1rem; }
+.email { font: 500 1.05rem/1.4 var(--f-mono); word-break: break-all; }
+form { display: grid; gap: 1rem; background: var(--surface); border: 1px solid var(--rule); padding: 1.5rem; }
+.field { display: grid; gap: 0.35rem; }
+.field label { font-size: 0.85rem; font-weight: 600; }
+.field input, .field textarea, .field select {
+  font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; padding: 0.65rem 0.75rem; width: 100%;
+}
+.field textarea { min-height: 8rem; resize: vertical; }
+.form-note { font-size: 0.85rem; color: var(--muted); }
+.form-status { font-size: 0.9rem; font-weight: 600; color: var(--orange); }
+
+footer { padding-block: 2.5rem 3rem; }
+footer .wrap { display: grid; gap: 1rem; font-size: 0.85rem; color: var(--muted); }
+footer .disclaimer { max-width: 80ch; }
+
+@media (max-width: 900px) {
+  .hero .wrap, .about, .contact { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .services { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 1.5rem; }
+  .steps li:nth-child(3) { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 520px) {
+  .hero .wrap { padding-block: 3rem 2.5rem; }
+  section.block > .wrap { padding-block: 3rem; }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .steps li, .steps li + li { padding-left: 0; border-left: 0; }
+  nav ul { gap: 1rem; }
+  .facts div { grid-template-columns: minmax(0, 1fr); gap: 0.15rem; }
+}
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Quispe Analytics home">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M15 15 L24.5 24.5" stroke="#C8742B" stroke-width="3" fill="none"/>
+      </svg>
+      <span>Quispe Analytics</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#services">What I do</a></li>
+        <li><a href="#process">How it works</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <div class="label">Quantitative financial analysis</div>
+      <h1>Know where it breaks before it does.</h1>
+      <p class="lede">I build financial models and stress tests for New Mexico commercial real estate and construction budgets. You get clear scenarios and the numbers behind them, so you can make the call.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#contact">Start a conversation</a>
+        <a class="btn ghost" href="#services">See what I do</a>
+      </div>
+    </div>
+    <dl class="titleblock" aria-label="Practice summary">
+      <div class="head"><span>Quispe Analytics</span><span>Sheet A-1</span></div>
+      <div><dt>Practice</dt><dd>One-person analysis practice</dd></div>
+      <div><dt>Focus</dt><dd>NM commercial real estate</dd></div>
+      <div><dt>Also</dt><dd>Construction &amp; development budgets</dd></div>
+      <div><dt>Methods</dt><dd>Cash flow models, scenarios, sensitivity, stress tests</dd></div>
+      <div><dt>Built by</dt><dd>Jacob Quispe</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="block" id="services">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="label">What I do</div>
+      <h2>Built like a builder. Measured like a quant.</h2>
+      <p>Every analysis starts from the real inputs and states its assumptions in plain language. You see what happens in the expected case and what happens when things go wrong.</p>
+    </div>
+    <div class="services">
+      <article class="service lead">
+        <div class="tag">Primary focus</div>
+        <h3>New Mexico commercial real estate analysis</h3>
+        <p>Underwriting and projections for multifamily and other commercial property in New Mexico.</p>
+        <ul>
+          <li>Rent roll and operating expense review</li>
+          <li>Multi-year cash flow projections</li>
+          <li>Debt service coverage and break-even occupancy</li>
+          <li>Downside scenarios: vacancy, rate, and expense shocks</li>
+        </ul>
+      </article>
+      <article class="service">
+        <div class="tag">Bridge</div>
+        <h3>Construction &amp; development budgets</h3>
+        <p>A second look at the budget before ground is broken.</p>
+        <ul>
+          <li>Line-item budget review</li>
+          <li>Contingency and schedule risk</li>
+          <li>Draw schedule and cash timing</li>
+          <li>Cost overrun scenarios</li>
+        </ul>
+      </article>
+      <article class="service">
+        <div class="tag">For contractors</div>
+        <h3>Contractor financial analysis</h3>
+        <p>Plain numbers for people who run crews.</p>
+        <ul>
+          <li>Job costing and margin by project</li>
+          <li>Cash flow and slow-season planning</li>
+          <li>Bid pricing checks</li>
+          <li>Equipment and debt scenarios</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="process">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="label">How it works</div>
+      <h2>Four steps, start to finish</h2>
+    </div>
+    <ol class="steps">
+      <li><span class="n">01</span><h3>Scope</h3><p>We talk through the property or project and the question you need answered.</p></li>
+      <li><span class="n">02</span><h3>Inputs</h3><p>You share the documents you have. I write down every assumption so nothing is hidden.</p></li>
+      <li><span class="n">03</span><h3>Model</h3><p>I build the model and run it under expected, downside, and severe scenarios.</p></li>
+      <li><span class="n">04</span><h3>You decide</h3><p>You get a short report with the results and the model behind them. The decision stays with you.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="block" id="about">
+  <div class="wrap about">
+    <div class="about-text">
+      <div class="label">About</div>
+      <h2>From the job site to the spreadsheet</h2>
+      <p>I'm Jacob Quispe. I study Financial Economics at BYU-Idaho and grew up in Albuquerque.</p>
+      <p>Before finance, I ran crews. I worked as a landscape and hardscape foreman leading a small crew across more than 15 projects. I ran my own property maintenance business serving property managers in Albuquerque, founded Tierra Scapes LLC, and co-founded Lease-In LLC, a student housing software company.</p>
+      <p>That work taught me how fast a budget falls apart when one assumption is wrong. Now I bring that same eye to the numbers. My long-term goal is to earn the CFA charter.</p>
+      <p>Quispe is a Quechua word meaning "free." To me that means making decisions on your own terms, with the numbers in front of you.</p>
+    </div>
+    <dl class="facts" aria-label="Background">
+      <div><dt>Education</dt><dd>B.S. Financial Economics, BYU-Idaho (expected 2028)</dd></div>
+      <div><dt>Field work</dt><dd>Landscape &amp; hardscape foreman, 15+ projects</dd></div>
+      <div><dt>Business</dt><dd>Founder, Tierra Scapes LLC; co-founder, Lease-In LLC</dd></div>
+      <div><dt>Property</dt><dd>Maintenance contractor for Albuquerque property managers</dd></div>
+      <div><dt>From</dt><dd>Albuquerque, New Mexico</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="credo" aria-label="Philosophy">
+  <div class="wrap">
+    <div class="label">How I work</div>
+    <blockquote>Plan for the expected. Prepare for the unexpected. Make decisions based on the numbers.</blockquote>
+  </div>
+</section>
+
+<section class="block" id="contact">
+  <div class="wrap contact">
+    <div class="contact-info">
+      <div class="label">Contact</div>
+      <h2>Have a property or project in mind?</h2>
+      <p>Send a short note about what you're looking at. I'll reply to set up a call.</p>
+      <p class="email">hello@quispeanalytics.com</p>
+    </div>
+    <form id="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+      <div class="field"><label for="name">Name</label><input id="name" name="name" type="text" autocomplete="name" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field">
+        <label for="topic">What is this about?</label>
+        <select id="topic" name="topic">
+          <option>New Mexico commercial real estate</option>
+          <option>Construction or development budget</option>
+          <option>Contractor finances</option>
+          <option>Something else</option>
+        </select>
+      </div>
+      <div class="field"><label for="message">Message</label><textarea id="message" name="message" required></textarea></div>
+      <button class="btn primary" type="submit">Send message</button>
+      <p class="form-status" id="form-status" role="status" hidden></p>
+    </form>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>&copy; 2026 Quispe Analytics &middot; Jacob Quispe</div>
+    <p class="disclaimer">Quispe Analytics provides financial analysis based on stated assumptions and information provided by the client. It is not legal, tax, or investment advice, and results are not guaranteed. I do not analyze or recommend securities. Commercial real estate analysis is limited to properties in New Mexico.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var form = document.getElementById('contact-form');
+  var status = document.getElementById('form-status');
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (form.action.indexOf('YOUR_FORM_ID') !== -1 || !window.fetch) {
+      status.textContent = 'The form is not connected yet. Please email hello@quispeanalytics.com.';
+      status.hidden = false;
+      return;
+    }
+    status.textContent = 'Sending...';
+    status.hidden = false;
+    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
+      .then(function (r) {
+        if (r.ok) { form.reset(); status.textContent = 'Thanks. Your message was sent and I will reply by email.'; }
+        else { status.textContent = 'That did not go through. Please email hello@quispeanalytics.com.'; }
+      })
+      .catch(function () { status.textContent = 'That did not go through. Please email hello@quispeanalytics.com.'; });
+  });
+})();
+</script>
+</body>
+</html>
