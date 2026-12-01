@@ -488,6 +488,25 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
   .tree .root { position: static; transform: none; display: inline-block; box-shadow: none; }
   .seg { grid-template-columns: 1fr; }
 }
+/* Monte Carlo fan chart (draft) */
+.drawing.fan .drawing-head span:last-child { text-align: right; }
+.fan-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem 1rem; flex-wrap: wrap; padding: 0.8rem 0.9rem 0; font: 500 0.68rem/1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.fan-top b { color: var(--fg); font-weight: 600; }
+.fan-read { color: var(--fg); text-align: right; margin-left: auto; }
+.fan-read em { font-style: normal; color: var(--orange); }
+.fan-plot { position: relative; aspect-ratio: 420 / 240; margin: 0.25rem 0.4rem 0; }
+.fan-plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.fan-ctl { display: flex; align-items: center; gap: 0.6rem 0.8rem; flex-wrap: wrap; padding: 0.75rem 0.9rem; border-top: 1px solid var(--line); font: 500 0.7rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.mc-btn { appearance: none; font: inherit; letter-spacing: inherit; text-transform: inherit; color: var(--fg); background: transparent; border: 1px solid var(--line-strong); border-radius: 999px; padding: 0.55rem 0.85rem; cursor: pointer; transition: border-color .2s, background .2s, color .2s; }
+.mc-btn:hover { border-color: var(--orange); }
+.mc-btn.primary { border-color: var(--orange); color: var(--orange); }
+.mc-btn.primary:hover { background: var(--orange); color: var(--bg); }
+.mc-btn:disabled { opacity: 0.4; cursor: default; background: transparent; color: var(--muted); border-color: var(--line-strong); }
+.mc-btn:focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+.mc-level { display: inline-flex; gap: 4px; }
+.mc-level i { width: 14px; height: 6px; border-radius: 2px; background: var(--line-strong); transition: background .3s; }
+.mc-level i.on { background: var(--orange); }
+.fan-ctl .state { margin-left: auto; }
 </style>
 </head>
 <body>
@@ -542,30 +561,16 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
           </div>
           <div class="tick-row"><span>Business analysis</span><span>Real estate analysis</span><span>Project budgets</span><span>Stress tests</span></div>
         </div>
-        <figure class="drawing" style="margin:0" aria-label="Drawing of a beam under load, used as a metaphor for a stress test">
-          <div class="drawing-head"><span>Detail 1 &middot; Load test</span><span>Not to scale</span></div>
-          <svg viewBox="0 0 420 220" role="img" aria-hidden="true">
-            <g class="arrow"><g id="beam-arrow" style="transition:transform .2s">
-              <line x1="210" y1="22" x2="210" y2="70" class="d-line" stroke-width="2"/>
-              <path d="M203 62 L210 74 L217 62" fill="none" class="d-line" stroke-width="2"/>
-              <text x="222" y="40" class="t-strong">STRESS</text>
-              <text x="222" y="54">vacancy &middot; rates &middot; costs</text>
-            </g></g>
-            <rect x="40" y="88" width="340" height="16" fill="none" class="d-line" stroke-width="2"/>
-            <path d="M40 104 L28 128 L52 128 Z" fill="none" class="d-line" stroke-width="2"/>
-            <path d="M380 104 L368 128 L392 128 Z" fill="none" class="d-line" stroke-width="2"/>
-            <line x1="22" y1="134" x2="58" y2="134" class="d-dim" stroke-width="1"/>
-            <line x1="362" y1="134" x2="398" y2="134" class="d-dim" stroke-width="1"/>
-            <path id="beam-curve" class="deflect" d="M40 112 Q210 172 380 112" fill="none" stroke-width="2"/>
-            <line id="beam-mid" x1="210" y1="104" x2="210" y2="142" class="d-dim" stroke-width="1" stroke-dasharray="2 3"/>
-            <text id="beam-label" x="218" y="152" class="t-orange">where it breaks</text>
-            <path id="beam-crack" d="M204 88 L212 94 L206 98 L214 104" fill="none" stroke="#E06B5B" stroke-width="2"/>
-            <line x1="40" y1="184" x2="380" y2="184" class="d-dim" stroke-width="1"/>
-            <line x1="40" y1="178" x2="40" y2="190" class="d-dim" stroke-width="1"/>
-            <line x1="380" y1="178" x2="380" y2="190" class="d-dim" stroke-width="1"/>
-            <text x="210" y="206" text-anchor="middle">SPAN = THE LIFE OF THE DEAL</text>
-          </svg>
-          <div class="load-ctl"><label for="load">Add stress</label><input type="range" id="load" min="0" max="100" value="35" aria-describedby="load-state"><span id="load-state" class="state ok" aria-live="polite">Holds</span></div>
+        <figure class="drawing fan" style="margin:0">
+          <div class="drawing-head"><span>Detail 1 &middot; Load test</span><span>Illustrative &middot; example inputs</span></div>
+          <div class="fan-top"><span class="fan-stress"><b>Stress:</b> vacancy &middot; rates &middot; expenses</span><span class="fan-read" id="mc-read" aria-live="polite">&nbsp;</span></div>
+          <div class="fan-plot"><canvas id="mc-canvas" role="img" aria-label="Simulated debt coverage paths over a ten-year deal"></canvas></div>
+          <div class="fan-ctl">
+            <button type="button" class="mc-btn primary" id="mc-add">+ Add stress</button>
+            <span class="mc-level" id="mc-level" aria-label="Stress level"></span>
+            <button type="button" class="mc-btn" id="mc-reset">Reset</button>
+            <span id="mc-state" class="state ok" aria-live="polite">Holds</span>
+          </div>
         </figure>
       </div>
     </div>
@@ -1043,7 +1048,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
     </div>
     <div class="foot-base">
       <div class="top"><span>&copy; 2026 Quispe Analytics</span><span>Businesses nationwide &middot; Real estate in New Mexico</span></div>
-      <p class="disclaimer">Quispe Analytics provides financial analysis based on stated assumptions and information provided by the client. It is not legal, tax, or investment advice, and results are not guaranteed. We do not analyze or recommend securities, including shares or ownership stakes in companies. Commercial real estate analysis is limited to properties in New Mexico. The calculators on this site use made-up example inputs for illustration only.</p>
+      <p class="disclaimer">Quispe Analytics provides financial analysis based on stated assumptions and information provided by the client. It is not legal, tax, or investment advice, and results are not guaranteed. We do not analyze or recommend securities, including shares or ownership stakes in companies. Commercial real estate analysis is limited to properties in New Mexico. The calculators and the simulation chart on this site use made-up example inputs for illustration only.</p>
     </div>
   </div>
 </footer>
@@ -1319,34 +1324,141 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
   if (!reduce) document.querySelectorAll('.ticker-track, .strip-track').forEach(function (t) {
     Array.prototype.slice.call(t.children).forEach(function (c) { var k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.querySelectorAll('img').forEach(function (i) { i.alt = ''; }); t.appendChild(k); });
   });
-  /* interactive beam */
-  var load = document.getElementById('load');
-  if (load) {
-    var curve = document.getElementById('beam-curve'), mid = document.getElementById('beam-mid'), lab = document.getElementById('beam-label'),
-        arrow = document.getElementById('beam-arrow'), crack = document.getElementById('beam-crack'), st = document.getElementById('load-state');
-    var touched = false;
-    function beam(v) {
-      var cy = 112 + v * 1.0, m = (112 + cy) / 2;
-      curve.setAttribute('d', 'M40 112 Q210 ' + cy.toFixed(1) + ' 380 112');
-      mid.setAttribute('y2', (m + 4).toFixed(1)); lab.setAttribute('y', (m + 14).toFixed(1));
-      arrow.style.transform = 'translateY(' + (v * 0.14).toFixed(1) + 'px)';
-      var k = v < 45 ? ['ok', 'Holds'] : v < 75 ? ['warn', 'Near the limit'] : ['bad', 'Breaks'];
-      st.className = 'state ' + k[0]; st.textContent = k[1];
-      curve.classList.toggle('bad', k[0] === 'bad'); crack.classList.toggle('on', k[0] === 'bad');
-      lab.textContent = k[0] === 'bad' ? 'it broke here' : 'where it breaks';
-    }
-    load.addEventListener('input', function () { touched = true; beam(+load.value); });
-    beam(+load.value);
-    if (!reduce) setTimeout(function () {
-      var keys = [[0, 35], [900, 88], [1900, 88], [2900, 35]], t0 = null;
-      function step(ts) {
-        if (touched) return; if (!t0) t0 = ts; var t = ts - t0, v = 35;
-        for (var i = 0; i < keys.length - 1; i++) if (t >= keys[i][0] && t <= keys[i + 1][0]) { var k = (t - keys[i][0]) / (keys[i + 1][0] - keys[i][0]); k = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; v = keys[i][1] + (keys[i + 1][1] - keys[i][1]) * k; }
-        load.value = Math.round(v); beam(v); if (t < keys[keys.length - 1][0]) requestAnimationFrame(step);
+  /* Monte Carlo fan chart (draft). PLACEHOLDER inputs: swap in the ABQ 16-unit sample when ready. */
+  var MC_CONFIG = {
+    seed: 7,                 // fixed seed: same scenarios on every load, so the readout is reproducible
+    scenarios: 1000,         // scenarios simulated (the readout counts all of these)
+    drawnPaths: 160,         // paths drawn on desktop
+    drawnPathsMobile: 70,    // paths drawn under 600px wide
+    years: 10,               // life of the deal
+    stepsPerYear: 4,         // quarterly steps
+    baseDSCR: 1.40,          // starting debt coverage
+    drift: 0.06,             // yearly change in coverage (rent growth against fixed debt)
+    volatility: 0.10,        // yearly spread of shocks; the fan widens with time
+    breakLine: 1.20,         // lender minimum
+    yMin: 0.4, yMax: 2.6,    // chart range
+    holdsBelow: 10,          // % of scenarios breaking: under this = Holds
+    bendingBelow: 30,        // under this = Bending, otherwise Breaks
+    drawMs: 2400,            // draw-in time on load
+    // Each click of "Add stress" moves one step down this list (higher vacancy, rates, expenses).
+    stressSteps: [
+      { base: 0.00, drift: 0.000, vol: 1.00 },
+      { base: -0.05, drift: -0.010, vol: 1.15 },
+      { base: -0.10, drift: -0.020, vol: 1.30 },
+      { base: -0.15, drift: -0.030, vol: 1.45 },
+      { base: -0.20, drift: -0.035, vol: 1.60 }
+    ]
+  };
+  (function () {
+    var C = MC_CONFIG, cv = document.getElementById('mc-canvas');
+    if (!cv) return;
+    var ctx = cv.getContext('2d'), steps = C.years * C.stepsPerYear, dt = 1 / C.stepsPerYear;
+    function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    var r = rng(C.seed), Z = [];
+    for (var i = 0; i < C.scenarios; i++) { var row = new Float32Array(steps + 1); for (var s = 1; s <= steps; s++) { var u = r() || 1e-9, v = r(); row[s] = Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); } Z.push(row); }
+    var level = 0, P = paramsFor(0), paths = [], median = [], stats = { pct: 0, year: 0 };
+    function paramsFor(l) { var k = C.stressSteps[l]; return { base: C.baseDSCR + k.base, drift: C.drift + k.drift, vol: C.volatility * k.vol }; }
+    function simulate(p) {
+      paths = []; var below = new Array(C.years + 1).fill(0), broke = 0;
+      for (var i = 0; i < C.scenarios; i++) {
+        var x = p.base, row = new Float32Array(steps + 1), cross = -1; row[0] = x;
+        var yearHit = {};
+        for (var s = 1; s <= steps; s++) {
+          x += p.drift * dt + p.vol * Math.sqrt(dt) * Z[i][s]; row[s] = x;
+          if (x < C.breakLine) { if (cross < 0) cross = s; yearHit[Math.ceil(s / C.stepsPerYear)] = 1; }
+        }
+        for (var y in yearHit) below[y]++;
+        if (cross >= 0) broke++;
+        paths.push({ v: row, cross: cross });
       }
-      requestAnimationFrame(step);
-    }, 1900);
-  }
+      median = [];
+      for (var s2 = 0; s2 <= steps; s2++) { var col = paths.map(function (q) { return q.v[s2]; }).sort(function (a, b) { return a - b; }); median.push(col[col.length >> 1]); }
+      var wy = 1; for (var y2 = 1; y2 <= C.years; y2++) if (below[y2] > below[wy]) wy = y2;
+      return { pct: broke / C.scenarios * 100, year: below[wy] > 0 ? wy : 0 };
+    }
+    var W = 0, H = 0, dpr = 1;
+    function size() { var b = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    var pad = { l: 38, r: 10, t: 10, b: 30 };
+    function X(s) { return pad.l + (W - pad.l - pad.r) * s / steps; }
+    function Y(v) { return pad.t + (H - pad.t - pad.b) * (1 - (v - C.yMin) / (C.yMax - C.yMin)); }
+    var css = getComputedStyle(document.documentElement);
+    var colFg = (css.getPropertyValue('--fg') || '#F2F1EC').trim(), colOr = (css.getPropertyValue('--orange') || '#E0914D').trim();
+    function draw(prog) {
+      var lim = steps * prog;
+      ctx.clearRect(0, 0, W, H);
+      ctx.font = '500 10px "IBM Plex Mono", monospace'; ctx.fillStyle = 'rgba(242,241,236,0.5)'; ctx.textBaseline = 'middle';
+      [0.5, 1.0, 1.5, 2.0].forEach(function (t) { var y = Y(t); ctx.strokeStyle = 'rgba(242,241,236,0.06)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke(); ctx.textAlign = 'right'; ctx.fillText(t.toFixed(1) + 'x', pad.l - 6, y); });
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (var yr = 0; yr <= C.years; yr += (W < 360 ? 5 : 2)) ctx.fillText(yr === 0 ? 'YR 0' : String(yr), X(yr * C.stepsPerYear), H - pad.b + 6);
+      ctx.fillText('THE LIFE OF THE DEAL', pad.l + (W - pad.l - pad.r) / 2, H - pad.b + 18);
+      ctx.save(); ctx.beginPath(); ctx.rect(pad.l, pad.t, W - pad.l - pad.r, H - pad.t - pad.b); ctx.clip();
+      var n = W < 600 ? C.drawnPathsMobile : C.drawnPaths, every = Math.max(1, Math.floor(C.scenarios / n));
+      ctx.lineWidth = 1;
+      for (var i = 0; i < C.scenarios; i += every) {
+        var p = paths[i], end = Math.min(steps, Math.floor(lim)), c = p.cross;
+        var split = c >= 0 ? Math.min(c, end) : end;
+        ctx.strokeStyle = 'rgba(242,241,236,0.13)'; ctx.beginPath(); ctx.moveTo(X(0), Y(p.v[0]));
+        for (var s = 1; s <= split; s++) ctx.lineTo(X(s), Y(p.v[s]));
+        ctx.stroke();
+        if (c >= 0 && end >= c) {
+          ctx.strokeStyle = 'rgba(224,145,77,0.55)'; ctx.beginPath(); ctx.moveTo(X(c - 1), Y(p.v[c - 1]));
+          for (var s3 = c; s3 <= end; s3++) ctx.lineTo(X(s3), Y(p.v[s3]));
+          ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = colFg; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(X(0), Y(median[0]));
+      for (var s4 = 1; s4 <= Math.min(steps, Math.floor(lim)); s4++) ctx.lineTo(X(s4), Y(median[s4]));
+      ctx.stroke(); ctx.restore();
+      var by = Y(C.breakLine); ctx.setLineDash([5, 4]); ctx.strokeStyle = colOr; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(pad.l, by); ctx.lineTo(W - pad.r, by); ctx.stroke(); ctx.setLineDash([]);
+      ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillStyle = colOr; ctx.font = '600 10px "IBM Plex Mono", monospace';
+      var lbl = 'BREAK LINE ' + C.breakLine.toFixed(2) + 'x · LENDER MINIMUM', tw = ctx.measureText(lbl).width;
+      ctx.fillStyle = 'rgba(15,24,36,0.85)'; ctx.fillRect(W - pad.r - tw - 8, by - 18, tw + 8, 14);
+      ctx.fillStyle = colOr; ctx.fillText(lbl, W - pad.r - 4, by - 5);
+    }
+    var readEl = document.getElementById('mc-read'), stEl = document.getElementById('mc-state'), lvEl = document.getElementById('mc-level'), addBtn = document.getElementById('mc-add');
+    lvEl.innerHTML = C.stressSteps.slice(1).map(function () { return '<i></i>'; }).join('');
+    function readout(pct, yr, count) {
+      readEl.innerHTML = Math.round(count).toLocaleString('en-US') + ' scenarios &middot; <em>' + Math.round(pct) + '% break</em> &middot; ' + (yr ? 'weakest point: year ' + yr : 'no breaks');
+    }
+    function status() {
+      var pct = Math.round(stats.pct), k = pct < C.holdsBelow ? ['ok', 'Holds'] : pct < C.bendingBelow ? ['warn', 'Bending'] : ['bad', 'Breaks'];
+      stEl.className = 'state ' + k[0]; stEl.textContent = k[1];
+      [].forEach.call(lvEl.children, function (d, i) { d.classList.toggle('on', i < level); });
+      lvEl.setAttribute('aria-label', 'Stress level ' + level + ' of ' + (C.stressSteps.length - 1));
+      addBtn.disabled = level >= C.stressSteps.length - 1;
+      cv.setAttribute('aria-label', 'Simulated debt coverage over ' + C.years + ' years: ' + pct + '% of ' + C.scenarios + ' scenarios fall below the ' + C.breakLine.toFixed(2) + 'x lender minimum' + (stats.year ? ', most often in year ' + stats.year : '') + '.');
+    }
+    function countTo(fromPct, dur, fromCount) {
+      if (reduce) { readout(stats.pct, stats.year, C.scenarios); return; }
+      var t0 = null, to = stats.pct;
+      function f(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        readout(fromPct + (to - fromPct) * e, k < 1 ? 0 : stats.year, fromCount + (C.scenarios - fromCount) * e); if (k < 1) requestAnimationFrame(f); else readout(stats.pct, stats.year, C.scenarios); }
+      requestAnimationFrame(f);
+    }
+    function setLevel(l, animate) {
+      var from = P, to = paramsFor(l), prev = stats.pct; level = l;
+      if (reduce || !animate) { P = to; stats = simulate(P); draw(1); readout(stats.pct, stats.year, C.scenarios); status(); return; }
+      var t0 = null, dur = 700, finalStats = simulate(to);
+      function f(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        P = { base: from.base + (to.base - from.base) * e, drift: from.drift + (to.drift - from.drift) * e, vol: from.vol + (to.vol - from.vol) * e };
+        simulate(P); draw(1); if (k < 1) requestAnimationFrame(f); else { P = to; stats = finalStats; simulate(P); draw(1); status(); countTo(prev, 500, C.scenarios); } }
+      requestAnimationFrame(f);
+    }
+    addBtn.addEventListener('click', function () { if (level < C.stressSteps.length - 1) setLevel(level + 1, true); });
+    document.getElementById('mc-reset').addEventListener('click', function () { setLevel(0, true); });
+    size(); stats = simulate(P); status();
+    var drawn = false;
+    function intro() {
+      if (drawn) return; drawn = true;
+      if (reduce) { draw(1); readout(stats.pct, stats.year, C.scenarios); return; }
+      readout(0, 0, 0); var t0 = null;
+      function f(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / C.drawMs); draw(1 - Math.pow(1 - k, 2)); if (k < 1) requestAnimationFrame(f); else countTo(0, 900, 0); }
+      requestAnimationFrame(f);
+    }
+    draw(0); setTimeout(intro, 600);
+    var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { size(); draw(1); }, 120); });
+    window.addEventListener('hashchange', function () { setTimeout(function () { size(); draw(drawn ? 1 : 0); }, 60); });
+  })();
   /* card tilt + spotlight */
   if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelectorAll('.svc').forEach(function (c) {
     c.addEventListener('mousemove', function (e) {
