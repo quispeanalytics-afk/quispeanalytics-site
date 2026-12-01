@@ -28,7 +28,7 @@
   --orange: #E0914D;
   --orange-deep: #C8742B;
   --pass: #6DB59E;
-  --fail: #E0914D;
+  --fail: #E0664F;
   --paper: #F2F1EC;
   --f-display: "Source Serif 4", Georgia, "Times New Roman", serif;
   --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -248,6 +248,8 @@ a.card:hover { border-color: var(--orange); transform: translateY(-3px); }
 .axis .ticks span:last-child { transform: translateX(-100%); }
 .verdict { padding: 1rem 1.1rem; border-left: 3px solid var(--orange); background: var(--bg); border-radius: 0 4px 4px 0; font-size: 0.93rem; }
 .verdict strong { font-weight: 600; color: var(--orange); }
+.verdict.is-fail { border-left-color: var(--fail); }
+.verdict.is-fail strong { color: var(--fail); }
 .badge { font: 500 0.66rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--orange); border: 1px solid rgba(224,145,77,0.5); border-radius: 999px; padding: 0.35rem 0.6rem; white-space: nowrap; }
 
 /* Why / About */
@@ -438,7 +440,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .load-ctl { display: flex; align-items: center; gap: 0.9rem; padding: 0.75rem 0.9rem; border-top: 1px solid var(--line); font: 500 0.7rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .load-ctl input { flex: 1; min-width: 0; accent-color: var(--orange); cursor: grab; }
 .load-ctl .state { min-width: 8.5em; text-align: right; }
-.state.ok { color: #6DB59E; } .state.warn { color: var(--orange); } .state.bad { color: #E06B5B; }
+.state.ok { color: #6DB59E; } .state.warn { color: var(--orange); } .state.bad { color: var(--fail); }
 .ticker { overflow: hidden; border-bottom: 1px solid var(--line); background: var(--bg-2); }
 .ticker-track, .strip-track { display: flex; width: max-content; animation: marq 45s linear infinite; }
 .ticker span { font: 500 0.78rem/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); padding: 1.15rem 1.5rem; white-space: nowrap; }
@@ -495,7 +497,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .fan-top { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem 1rem; flex-wrap: wrap; padding: 0.8rem 0.9rem 0; font: 500 0.68rem/1.4 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .fan-top b { color: var(--fg); font-weight: 600; }
 .fan-read { color: var(--fg); text-align: right; margin-left: auto; }
-.fan-read em { font-style: normal; color: var(--orange); }
+.fan-read em { font-style: normal; color: var(--fail); }
 .fan-plot { position: relative; aspect-ratio: 420 / 240; margin: 0.25rem 0.4rem 0; }
 .fan-plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .fan-ctl { display: flex; align-items: center; gap: 0.6rem 0.8rem; flex-wrap: wrap; padding: 0.75rem 0.9rem; border-top: 1px solid var(--line); font: 500 0.7rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; }
@@ -1379,13 +1381,14 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
       var wy = 1; for (var y2 = 1; y2 <= C.years; y2++) if (below[y2] > below[wy]) wy = y2;
       return { pct: broke / C.scenarios * 100, year: below[wy] > 0 ? wy : 0 };
     }
-    var W = 0, H = 0, dpr = 1;
+    var W = 0, H = 0, dpr = 1, crossCol = 'rgba(224,102,79,0.4)'; // red, faint at Holds and stronger as stress rises
+
     function size() { var b = cv.getBoundingClientRect(); dpr = Math.min(2, window.devicePixelRatio || 1); W = b.width; H = b.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
     var pad = { l: 38, r: 10, t: 10, b: 30 };
     function X(s) { return pad.l + (W - pad.l - pad.r) * s / steps; }
     function Y(v) { return pad.t + (H - pad.t - pad.b) * (1 - (v - C.yMin) / (C.yMax - C.yMin)); }
     var css = getComputedStyle(document.documentElement);
-    var colFg = (css.getPropertyValue('--fg') || '#F2F1EC').trim(), colOr = (css.getPropertyValue('--orange') || '#E0914D').trim();
+    var colFg = (css.getPropertyValue('--fg') || '#F2F1EC').trim(), colOr = (css.getPropertyValue('--fail') || '#E0664F').trim();
     function draw(prog) {
       var lim = steps * prog;
       ctx.clearRect(0, 0, W, H);
@@ -1404,7 +1407,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
         for (var s = 1; s <= split; s++) ctx.lineTo(X(s), Y(p.v[s]));
         ctx.stroke();
         if (c >= 0 && end >= c) {
-          ctx.strokeStyle = 'rgba(224,145,77,0.55)'; ctx.beginPath(); ctx.moveTo(X(c - 1), Y(p.v[c - 1]));
+          ctx.strokeStyle = crossCol; ctx.beginPath(); ctx.moveTo(X(c - 1), Y(p.v[c - 1]));
           for (var s3 = c; s3 <= end; s3++) ctx.lineTo(X(s3), Y(p.v[s3]));
           ctx.stroke();
         }
@@ -1426,6 +1429,7 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
     function status() {
       var pct = Math.round(stats.pct), k = pct < C.holdsBelow ? ['ok', 'Holds'] : pct < C.bendingBelow ? ['warn', 'Bending'] : ['bad', 'Breaks'];
       stEl.className = 'state ' + k[0]; stEl.textContent = k[1];
+      crossCol = 'rgba(224,102,79,' + (k[0] === 'ok' ? 0.4 : k[0] === 'warn' ? 0.5 : 0.65) + ')';
       [].forEach.call(lvEl.children, function (d, i) { d.classList.toggle('on', i < level); });
       lvEl.setAttribute('aria-label', 'Stress level ' + level + ' of ' + (C.stressSteps.length - 1));
       addBtn.disabled = level >= C.stressSteps.length - 1;
@@ -1440,11 +1444,11 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
     }
     function setLevel(l, animate) {
       var from = P, to = paramsFor(l), prev = stats.pct; level = l;
-      if (reduce || !animate) { P = to; stats = simulate(P); draw(1); readout(stats.pct, stats.year, C.scenarios); status(); return; }
+      if (reduce || !animate) { P = to; stats = simulate(P); status(); draw(1); readout(stats.pct, stats.year, C.scenarios); return; }
       var t0 = null, dur = 700, finalStats = simulate(to);
       function f(ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
         P = { base: from.base + (to.base - from.base) * e, drift: from.drift + (to.drift - from.drift) * e, vol: from.vol + (to.vol - from.vol) * e };
-        simulate(P); draw(1); if (k < 1) requestAnimationFrame(f); else { P = to; stats = finalStats; simulate(P); draw(1); status(); countTo(prev, 500, C.scenarios); } }
+        simulate(P); draw(1); if (k < 1) requestAnimationFrame(f); else { P = to; stats = finalStats; simulate(P); status(); draw(1); countTo(prev, 500, C.scenarios); } }
       requestAnimationFrame(f);
     }
     addBtn.addEventListener('click', function () { if (level < C.stressSteps.length - 1) setLevel(level + 1, true); });
@@ -1462,6 +1466,12 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
     var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { size(); draw(1); }, 120); });
     window.addEventListener('hashchange', function () { setTimeout(function () { size(); draw(drawn ? 1 : 0); }, 60); });
   })();
+  /* failure verdicts turn red */
+  document.querySelectorAll('.verdict').forEach(function (v) {
+    var box = v.closest('.tool-out, .mini-out');
+    function sync() { v.classList.toggle('is-fail', !!(box && box.querySelector('.fill.fail'))); }
+    new MutationObserver(sync).observe(v, { childList: true, characterData: true, subtree: true }); sync();
+  });
   /* card tilt + spotlight */
   if (!reduce && window.matchMedia('(hover: hover) and (pointer: fine)').matches) document.querySelectorAll('.svc').forEach(function (c) {
     c.addEventListener('mousemove', function (e) {
